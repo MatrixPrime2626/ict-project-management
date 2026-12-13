@@ -190,6 +190,20 @@ details.park[open]{padding-bottom:14px}
 .history{list-style:none;margin:8px 0 0;padding:0 0 0 16px;border-left:2px solid var(--yel)}
 .history li{margin:0 0 10px}
 .history time{display:block;color:var(--hint);font-size:13px}
+/* v5: hackathon batch (CW02F06-35) and business-owner sign-off (CW02F06-34) */
+input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;min-height:48px}
+.callout{display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--lav);border:1.5px solid var(--vio);border-radius:12px;padding:12px 14px;margin-top:10px;color:var(--pur)}
+.cand{border:1.5px solid var(--soft);border-radius:12px;padding:6px 18px 2px;margin:0 0 18px}
+.cand legend{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:var(--pur);padding:0 6px}
+.cand .field{margin-bottom:18px}
+.chks{display:flex;gap:4px 24px;flex-wrap:wrap;margin:0 0 6px}
+.c-alert:not(:empty){margin:0 0 16px}
+.c-alert .alert{margin-top:0}
+.add-row{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:0 0 26px}
+.add-row .hint{margin:0}
+.badge.cohort{background:var(--lav);color:var(--pur);border:1.5px solid var(--vio)}
+.done table{text-align:left;margin:20px 0 24px}
+.signed{background:#E8F5EC;border:1.5px solid #6FB585;border-radius:10px;padding:10px 14px;color:var(--ok);font-weight:600}
 @media(max-width:900px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){
   header.site,.notice{padding-left:16px;padding-right:16px}
@@ -213,7 +227,7 @@ details.park[open]{padding-bottom:14px}
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site">
-  <a class="logo" href="#main" id="home"><span class="mark" aria-hidden="true">AI</span>AI Foundry <span class="tag">UX prototype v4</span></a>
+  <a class="logo" href="#main" id="home"><span class="mark" aria-hidden="true">AI</span>AI Foundry <span class="tag">UX prototype v5</span></a>
   <div class="hright">
     <div class="role" id="role-wrap" hidden>
       <label for="role">Viewing as</label>
@@ -283,6 +297,10 @@ details.park[open]{padding-bottom:14px}
         <div class="radios">
           <label class="radio"><input type="radio" name="ws" value="WS1" checked><span><span class="t">Single staff request</span><span class="d">Workstream 1</span></span></label>
           <label class="radio"><input type="radio" name="ws" value="WS2"><span><span class="t">From a hackathon workshop</span><span class="d">Workstream 2: one of the 5 to 6 ideas from a departmental workshop</span></span></label>
+        </div>
+        <div class="callout" id="ws2-callout" hidden>
+          <span>Have several ideas from the same workshop? Enter them together and each one gets its own reference.</span>
+          <button type="button" class="btn secondary" id="to-batch">Enter several ideas</button>
         </div>
       </fieldset>
 
@@ -369,6 +387,60 @@ details.park[open]{padding-bottom:14px}
     </div>
   </section>
 
+  <!-- HACKATHON BATCH VIEW (CW02F06-35, FR1 Workstream 2) -->
+  <section class="card" id="view-batch" aria-labelledby="h-batch" hidden>
+    <form id="bform" novalidate>
+      <h1 id="h-batch" tabindex="-1">Submit hackathon ideas</h1>
+      <p class="lead">Enter the candidate projects from one departmental workshop together. Each idea gets its own reference number and joins the same New Requests queue as single requests.</p>
+      <p class="meta">Workshops usually produce 5 to 6 ideas, so there are 5 ready to fill in. Remove any you don't need, or add a sixth.</p>
+      <p class="save-err" id="b-save-err" role="alert" hidden></p>
+
+      <div class="summary" id="b-summary" tabindex="-1" aria-labelledby="b-sum-h" hidden>
+        <h2 id="b-sum-h">There is a problem</h2>
+        <p id="b-sum-count"></p>
+        <ul id="b-sum-list"></ul>
+      </div>
+
+      <div class="field">
+        <label for="b-cohort">Workshop name</label>
+        <span class="hint" id="b-cohort-hint">Added to every idea as its hackathon tag, so the team can see they came from the same workshop. For example: Finance hackathon, Dec 2026.</span>
+        <input type="text" id="b-cohort" data-rule="cohort" maxlength="80" autocomplete="off" aria-describedby="b-cohort-hint b-cohort-err">
+        <p class="err" id="b-cohort-err" hidden></p>
+      </div>
+      <div class="field">
+        <label for="b-dept">Department or directorate</label>
+        <span class="hint" id="b-dept-hint">The department that ran the workshop.</span>
+        <select id="b-dept" data-rule="dept" aria-describedby="b-dept-hint b-dept-err"></select>
+        <p class="err" id="b-dept-err" hidden></p>
+      </div>
+
+      <div id="cands"></div>
+      <div class="add-row">
+        <button type="button" class="btn secondary" id="add-cand">Add another idea</button>
+        <p class="hint" id="cand-count" aria-live="polite"></p>
+      </div>
+
+      <div class="actions" id="b-actions">
+        <button type="button" class="btn secondary" id="b-cancel">Back to single request</button>
+        <button type="submit" class="btn primary" id="b-submit">Submit ideas</button>
+      </div>
+      <p class="mode" id="b-mode"></p>
+    </form>
+  </section>
+
+  <section class="card done" id="view-bdone" aria-labelledby="h-bdone" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1 id="h-bdone" tabindex="-1">Ideas submitted</h1>
+    <p class="lead" id="b-lead"></p>
+    <p class="saved" id="b-saved-note"></p>
+    <div id="b-refs"></div>
+    <div class="next"><strong>What happens next</strong><br><span id="b-next"></span></div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="b-track">Track my requests</button>
+      <button type="button" class="btn secondary" id="b-more">Submit more ideas</button>
+    </div>
+  </section>
+
   <!-- MY REQUESTS VIEW -->
   <section class="card" id="view-mine" aria-labelledby="h-mine" hidden>
     <h1 id="h-mine" tabindex="-1">My requests</h1>
@@ -413,6 +485,7 @@ details.park[open]{padding-bottom:14px}
     <p>This is the <strong>UX/UI prototype and design reference</strong> for the Digital Front Door. It shows the screens, wording, validation and data alerts the team agreed. It is not the live service.</p>
     <p>Use <strong>Viewing as</strong> in the header to switch between the Requester journey and the Digital Project Manager workspace (NFR3). On the saved version, only the page owner and Editors get the Digital Project Manager view. The six requests marked as sample data are synthetic.</p>
     <p><strong>Version 4 (Sprint 2):</strong> the pipeline can be filtered by keyword, benefit category, directorate and priority tier, with Clear filters to restore the full view (CW02F06-20). The Digital Project Manager can send an unclear request back to the requester under the same reference; the requester answers in My requests, and anything waiting 5 days or more is flagged as overdue (CW02F06-21).</p>
+    <p><strong>Version 5 (Sprint 3):</strong> a hackathon facilitator can enter up to 6 workshop ideas in one go; each gets its own AIF-2026-XXX reference, a hackathon tag and the status New Requests (CW02F06-35). A request can only move to Completed after its business owner's acceptance (name, date tested, tested = yes) is recorded, and the sign-off appears in the history log (CW02F06-34).</p>
     <p>The live build runs inside LSBU's standard Microsoft 365 tenant (NFR1): a Power Apps canvas app writing to the Opportunity_Intake SharePoint list, with Power Automate sending receipts and status alerts. Requester name and email come from Microsoft Entra ID sign-in, so the form does not ask for them.</p>
   </aside>
 </main>
@@ -438,6 +511,32 @@ details.park[open]{padding-bottom:14px}
       <h3 id="dd-h">DPIA check</h3>
       <p id="dpia-text"></p>
       <button type="button" class="btn secondary" id="dpia-approve">Record DPIA approval</button>
+    </section>
+    <!-- CW02F06-34: business-owner acceptance before Completed -->
+    <section aria-labelledby="ds-h" id="signoff" hidden>
+      <h3 id="ds-h">Business owner sign-off</h3>
+      <p id="so-text"></p>
+      <div id="so-form">
+        <div class="row">
+          <div class="field">
+            <label for="so-name">Business owner</label>
+            <span class="hint" id="so-name-hint">Who tested it. Use a test name.</span>
+            <input type="text" id="so-name" maxlength="80" autocomplete="off" aria-describedby="so-name-hint so-name-err">
+            <p class="err" id="so-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="so-date">Date tested</label>
+            <span class="hint" id="so-date-hint">Today or earlier.</span>
+            <input type="date" id="so-date" aria-describedby="so-date-hint so-date-err">
+            <p class="err" id="so-date-err" hidden></p>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label class="chk" style="white-space:normal"><input type="checkbox" id="so-tested" aria-describedby="so-tested-err"> The business owner has tested it and accepts it</label>
+          <p class="err" id="so-tested-err" hidden></p>
+        </div>
+        <button type="button" class="btn secondary" id="so-save">Record sign-off</button>
+      </div>
     </section>
     <section aria-labelledby="dm-h">
       <h3 id="dm-h">Move this request</h3>
@@ -495,12 +594,14 @@ details.park[open]{padding-bottom:14px}
     <button type="button" data-s="errors">Validation errors</button>
     <button type="button" data-s="filled">Completed form</button>
     <button type="button" data-s="confirm">Confirmation</button>
+    <button type="button" data-s="batch">Hackathon batch</button>
     <button type="button" data-s="mine">My requests</button>
     <button type="button" data-s="pipe" data-dpm hidden>DPM pipeline</button>
     <button type="button" data-s="triage" data-dpm hidden>Triage panel</button>
     <button type="button" data-s="filter" data-dpm hidden>Filtered pipeline</button>
     <button type="button" data-s="ask" data-dpm hidden>Needs information (DPM)</button>
     <button type="button" data-s="reply">Needs information (requester)</button>
+    <button type="button" data-s="signoff" data-dpm hidden>Owner sign-off (DPM)</button>
   </div>
 </details>
 
@@ -511,7 +612,7 @@ const form = $('form');
 const BASE_TITLE = 'Digital Front Door prototype';
 const TAB = 'tab-' + Math.random().toString(36).slice(2);
 /* Synthetic sample requests (test data only), used in practice mode and seeded into the saved list */
-const SAMPLES = [{"ref": "AIF-2026-001", "num": 1, "title": "Automate invoice processing", "dept": "Finance", "owner": "Test Owner (Accounts Payable Lead)", "workstream": "WS1", "process": "Each week the team opens supplier PDF invoices, types the details into the finance system and checks each one against its purchase order by hand.", "tools": "Outlook, Adobe Acrobat, finance system", "pain": "Typing errors delay supplier payments, and month end regularly needs overtime.", "hours": 10, "benefit": "Efficiency", "gdpr": false, "fin": true, "status": "New Requests", "dpia": "Hold", "createdAt": "2026-10-20T09:12:00Z", "history": [{"at": "2026-10-20T09:12:00Z", "by": "sample", "what": "Submitted"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-002", "num": 2, "title": "Student admissions chatbot", "dept": "Student Services", "owner": "Test Owner (Admissions Manager)", "workstream": "WS2", "process": "Admissions staff answer the same applicant questions by email and phone, copying answers from a shared FAQ document.", "tools": "Outlook, Teams, shared Word FAQ", "pain": "In peak season replies take days and answers are inconsistent between staff.", "hours": 6, "benefit": "Service", "gdpr": false, "fin": false, "status": "In Delivery", "dpia": "Not required", "createdAt": "2026-10-02T11:30:00Z", "triage": {"sa": 4, "bp": 4, "sv": 3, "cx": 3, "rr": 2, "priority": 68, "tier": "Medium", "at": "2026-10-06T10:05:00Z", "by": "sample"}, "history": [{"at": "2026-10-02T11:30:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-10-06T10:05:00Z", "by": "sample", "what": "Triage scores saved: 68/100 (Medium)"}, {"at": "2026-10-06T10:06:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}, {"at": "2026-10-14T15:20:00Z", "by": "sample", "what": "Moved to In Delivery"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-003", "num": 3, "title": "Predictive maintenance for campus HVAC", "dept": "Estates and Facilities", "owner": "Test Owner (Building Services Manager)", "workstream": "WS1", "process": "Engineers log heating and cooling faults in a spreadsheet after they happen and plan repairs from it each Monday.", "tools": "Excel, building management system exports", "pain": "Breakdowns are found late, so rooms get too hot or cold before anyone knows.", "hours": 4, "benefit": "Risk Reduction", "gdpr": false, "fin": false, "status": "Triaged/Backlog", "dpia": "Not required", "createdAt": "2026-10-09T08:45:00Z", "triage": {"sa": 1, "bp": 3, "sv": 2, "cx": 2, "rr": 3, "priority": 35, "tier": "Low", "at": "2026-10-13T14:00:00Z", "by": "sample"}, "history": [{"at": "2026-10-09T08:45:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-10-13T14:00:00Z", "by": "sample", "what": "Triage scores saved: 35/100 (Low)"}, {"at": "2026-10-13T14:02:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-004", "num": 4, "title": "Course reading list generator", "dept": "Library and Learning Resources", "owner": "Test Owner (Academic Liaison Librarian)", "workstream": "WS2", "process": "Librarians rebuild each module reading list by hand every term, checking every title against the catalogue.", "tools": "Excel, library catalogue, email", "pain": "Lists go out late and often include books the library does not hold.", "hours": 3, "benefit": "Data", "gdpr": false, "fin": false, "status": "Completed", "dpia": "Not required", "createdAt": "2026-09-15T13:10:00Z", "triage": {"sa": 5, "bp": 3, "sv": 4, "cx": 2, "rr": 1, "priority": 80, "tier": "High", "at": "2026-09-18T09:30:00Z", "by": "sample"}, "history": [{"at": "2026-09-15T13:10:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-09-18T09:30:00Z", "by": "sample", "what": "Triage scores saved: 80/100 (High)"}, {"at": "2026-09-18T09:31:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}, {"at": "2026-09-22T10:00:00Z", "by": "sample", "what": "Moved to In Delivery"}, {"at": "2026-11-10T16:45:00Z", "by": "sample", "what": "Moved to Completed"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-005", "num": 5, "title": "Replace HR starter checklist spreadsheet", "dept": "Human Resources", "owner": "Test Owner (HR Operations Lead)", "workstream": "WS1", "process": "For each new starter, HR copies a checklist spreadsheet, emails tasks to IT and the line manager, and chases each one by hand.", "tools": "Excel, Outlook", "pain": "Tasks get missed, so some new starters arrive without a laptop or system access.", "hours": 5, "benefit": "Efficiency", "gdpr": true, "fin": false, "status": "New Requests", "dpia": "Hold", "createdAt": "2026-11-03T10:20:00Z", "history": [{"at": "2026-11-03T10:20:00Z", "by": "sample", "what": "Submitted"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-006", "num": 6, "title": "Automate timetable change notices", "dept": "Registry", "owner": "Test Owner (Timetabling Manager)", "workstream": "WS1", "process": "When a class moves room or time, the timetabling team emails each affected student group and lecturer by hand.", "tools": "Excel, Outlook, timetabling system", "pain": "Notices go out late.", "hours": 3, "benefit": "Service", "gdpr": false, "fin": false, "status": "New Requests", "dpia": "Not required", "createdAt": "2026-11-13T09:40:00Z", "info": {"state": "Waiting", "ask": "How many timetable changes do you handle in a typical week, and which system are the change notices sent from?", "askedAt": "2026-11-16T10:00:00Z", "by": "sample"}, "history": [{"at": "2026-11-13T09:40:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-11-16T10:00:00Z", "by": "sample", "what": "Sent back for information: How many timetable changes do you handle in a typical week, and which system are the change notices sent from?"}], "requester": "sample", "mine": true, "sample": true}];
+const SAMPLES = [{"ref": "AIF-2026-001", "num": 1, "title": "Automate invoice processing", "dept": "Finance", "owner": "Test Owner (Accounts Payable Lead)", "workstream": "WS1", "process": "Each week the team opens supplier PDF invoices, types the details into the finance system and checks each one against its purchase order by hand.", "tools": "Outlook, Adobe Acrobat, finance system", "pain": "Typing errors delay supplier payments, and month end regularly needs overtime.", "hours": 10, "benefit": "Efficiency", "gdpr": false, "fin": true, "status": "New Requests", "dpia": "Hold", "createdAt": "2026-10-20T09:12:00Z", "history": [{"at": "2026-10-20T09:12:00Z", "by": "sample", "what": "Submitted"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-002", "num": 2, "title": "Student admissions chatbot", "dept": "Student Services", "owner": "Test Owner (Admissions Manager)", "workstream": "WS2", "process": "Admissions staff answer the same applicant questions by email and phone, copying answers from a shared FAQ document.", "tools": "Outlook, Teams, shared Word FAQ", "pain": "In peak season replies take days and answers are inconsistent between staff.", "hours": 6, "benefit": "Service", "gdpr": false, "fin": false, "status": "In Delivery", "dpia": "Not required", "createdAt": "2026-10-02T11:30:00Z", "triage": {"sa": 4, "bp": 4, "sv": 3, "cx": 3, "rr": 2, "priority": 68, "tier": "Medium", "at": "2026-10-06T10:05:00Z", "by": "sample"}, "history": [{"at": "2026-10-02T11:30:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-10-06T10:05:00Z", "by": "sample", "what": "Triage scores saved: 68/100 (Medium)"}, {"at": "2026-10-06T10:06:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}, {"at": "2026-10-14T15:20:00Z", "by": "sample", "what": "Moved to In Delivery"}], "requester": "sample", "sample": true, "cohort": "Student Services hackathon, Sep 2026"}, {"ref": "AIF-2026-003", "num": 3, "title": "Predictive maintenance for campus HVAC", "dept": "Estates and Facilities", "owner": "Test Owner (Building Services Manager)", "workstream": "WS1", "process": "Engineers log heating and cooling faults in a spreadsheet after they happen and plan repairs from it each Monday.", "tools": "Excel, building management system exports", "pain": "Breakdowns are found late, so rooms get too hot or cold before anyone knows.", "hours": 4, "benefit": "Risk Reduction", "gdpr": false, "fin": false, "status": "Triaged/Backlog", "dpia": "Not required", "createdAt": "2026-10-09T08:45:00Z", "triage": {"sa": 1, "bp": 3, "sv": 2, "cx": 2, "rr": 3, "priority": 35, "tier": "Low", "at": "2026-10-13T14:00:00Z", "by": "sample"}, "history": [{"at": "2026-10-09T08:45:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-10-13T14:00:00Z", "by": "sample", "what": "Triage scores saved: 35/100 (Low)"}, {"at": "2026-10-13T14:02:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-004", "num": 4, "title": "Course reading list generator", "dept": "Library and Learning Resources", "owner": "Test Owner (Academic Liaison Librarian)", "workstream": "WS2", "process": "Librarians rebuild each module reading list by hand every term, checking every title against the catalogue.", "tools": "Excel, library catalogue, email", "pain": "Lists go out late and often include books the library does not hold.", "hours": 3, "benefit": "Data", "gdpr": false, "fin": false, "status": "Completed", "dpia": "Not required", "createdAt": "2026-09-15T13:10:00Z", "triage": {"sa": 5, "bp": 3, "sv": 4, "cx": 2, "rr": 1, "priority": 80, "tier": "High", "at": "2026-09-18T09:30:00Z", "by": "sample"}, "history": [{"at": "2026-09-15T13:10:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-09-18T09:30:00Z", "by": "sample", "what": "Triage scores saved: 80/100 (High)"}, {"at": "2026-09-18T09:31:00Z", "by": "sample", "what": "Moved to Triaged/Backlog"}, {"at": "2026-09-22T10:00:00Z", "by": "sample", "what": "Moved to In Delivery"}, {"at": "2026-11-10T16:40:00Z", "by": "sample", "what": "Business owner acceptance recorded: Test Owner (Academic Liaison Librarian), tested on 10 Nov 2026"}, {"at": "2026-11-10T16:45:00Z", "by": "sample", "what": "Moved to Completed"}], "requester": "sample", "sample": true, "cohort": "Library hackathon, Sep 2026", "acceptance": {"name": "Test Owner (Academic Liaison Librarian)", "date": "2026-11-10", "tested": true, "at": "2026-11-10T16:40:00Z", "by": "sample"}}, {"ref": "AIF-2026-005", "num": 5, "title": "Replace HR starter checklist spreadsheet", "dept": "Human Resources", "owner": "Test Owner (HR Operations Lead)", "workstream": "WS1", "process": "For each new starter, HR copies a checklist spreadsheet, emails tasks to IT and the line manager, and chases each one by hand.", "tools": "Excel, Outlook", "pain": "Tasks get missed, so some new starters arrive without a laptop or system access.", "hours": 5, "benefit": "Efficiency", "gdpr": true, "fin": false, "status": "New Requests", "dpia": "Hold", "createdAt": "2026-11-03T10:20:00Z", "history": [{"at": "2026-11-03T10:20:00Z", "by": "sample", "what": "Submitted"}], "requester": "sample", "sample": true}, {"ref": "AIF-2026-006", "num": 6, "title": "Automate timetable change notices", "dept": "Registry", "owner": "Test Owner (Timetabling Manager)", "workstream": "WS1", "process": "When a class moves room or time, the timetabling team emails each affected student group and lecturer by hand.", "tools": "Excel, Outlook, timetabling system", "pain": "Notices go out late.", "hours": 3, "benefit": "Service", "gdpr": false, "fin": false, "status": "New Requests", "dpia": "Not required", "createdAt": "2026-11-13T09:40:00Z", "info": {"state": "Waiting", "ask": "How many timetable changes do you handle in a typical week, and which system are the change notices sent from?", "askedAt": "2026-11-16T10:00:00Z", "by": "sample"}, "history": [{"at": "2026-11-13T09:40:00Z", "by": "sample", "what": "Submitted"}, {"at": "2026-11-16T10:00:00Z", "by": "sample", "what": "Sent back for information: How many timetable changes do you handle in a typical week, and which system are the change notices sent from?"}], "requester": "sample", "mine": true, "sample": true}];
 const clone = o => JSON.parse(JSON.stringify(o));
 const local = SAMPLES.map(clone);   // used when the page cannot save (downloaded copy, signed out, view-only)
 let localNext = SAMPLES.length + 1;
@@ -546,6 +647,7 @@ function setMode() {
   $('mode').textContent = canSave
     ? 'Submissions are saved and get a unique reference number.'
     : 'Practice mode: this copy cannot save submissions, so nothing leaves your browser.';
+  $('b-mode').textContent = $('mode').textContent;
 }
 let decided = false;
 (async () => {
@@ -661,12 +763,12 @@ function resetForm(msg) {
   form.reset(); touched.clear();
   order.forEach(id => setError(id, ''));
   setSwitch('gdpr', false); setSwitch('fin', false);
-  $('summary').hidden = true; $('save-err').hidden = true;
+  $('summary').hidden = true; $('save-err').hidden = true; $('ws2-callout').hidden = true;
   document.title = BASE_TITLE;
   $('status').textContent = msg || '';
 }
 function show(view) {
-  for (const v of ['form', 'done', 'mine', 'pipe']) $('view-' + v).hidden = v !== view;
+  for (const v of ['form', 'done', 'batch', 'bdone', 'mine', 'pipe']) $('view-' + v).hidden = v !== view;
   window.scrollTo(0, 0);
 }
 
@@ -746,6 +848,204 @@ $('cancel').addEventListener('click', () => { resetForm('Form cleared. Nothing w
 $('another').addEventListener('click', () => { resetForm(); show('form'); $('title').focus(); });
 $('new-from-mine').addEventListener('click', () => $('another').click());
 $('track').addEventListener('click', showMine);
+
+/* ---------- Hackathon batch intake (CW02F06-35, FR1 Workstream 2) ---------- */
+const MAX_CANDS = 6, START_CANDS = 5;
+let candSeq = 0, bTried = false;
+const syncCallout = () => { $('ws2-callout').hidden = form.elements.ws.value !== 'WS2'; };
+form.querySelectorAll('input[name=ws]').forEach(i => i.addEventListener('change', syncCallout));
+$('to-batch').addEventListener('click', () => showBatch(true));
+$('b-dept').innerHTML = $('dept').innerHTML;
+
+const bRules = { ...rules, cohort: v => v.trim() ? '' : 'Enter the workshop name' };
+const cands = () => [...$('cands').querySelectorAll('.cand')];
+function addCand(focus) {
+  if (cands().length >= MAX_CANDS) return;
+  const k = ++candSeq, fs = el('fieldset', 'cand'); fs.dataset.k = k;
+  const f = (name, label, ctl, hint) => `<div class="field"><label for="c${k}-${name}">${label}</label>` +
+    (hint ? `<span class="hint" id="c${k}-${name}-hint">${hint}</span>` : '') + ctl +
+    `<p class="err" id="c${k}-${name}-err" hidden></p></div>`;
+  const desc = n => `aria-describedby="${n === 'process' || n === 'hours' ? `c${k}-${n}-hint ` : ''}c${k}-${n}-err"`;
+  fs.innerHTML = `<legend><span class="c-num"></span><button type="button" class="mini c-remove">Remove</button></legend>` +
+    f('title', 'Idea title', `<input type="text" id="c${k}-title" data-rule="title" maxlength="100" autocomplete="off" ${desc('title')}>`) +
+    f('owner', 'Business owner', `<input type="text" id="c${k}-owner" data-rule="owner" maxlength="80" autocomplete="off" placeholder="e.g. Test User (Payroll Manager)" ${desc('owner')}>`) +
+    f('process', 'Current process description', `<textarea id="c${k}-process" data-rule="process" style="min-height:88px" ${desc('process')}></textarea>`, 'What happens today, in a sentence or two.') +
+    `<div class="row">` +
+    f('hours', 'Staff hours saved per week', `<input type="number" id="c${k}-hours" data-rule="hours" inputmode="decimal" min="0.5" max="168" step="0.5" ${desc('hours')}>`, 'A best guess, like 4 or 2.5.') +
+    f('benefit', 'Expected benefit', `<select id="c${k}-benefit" data-rule="benefit" ${desc('benefit')}>${$('benefit').innerHTML}</select>`, 'The main thing that would improve.') +
+    `</div><div class="chks"><label class="chk"><input type="checkbox" class="c-gdpr"> Personal data (GDPR)</label>` +
+    `<label class="chk"><input type="checkbox" class="c-fin"> Financial data</label></div><div class="c-alert" aria-live="polite"></div>`;
+  fs.querySelector(`#c${k}-benefit`).setAttribute('aria-describedby', `c${k}-benefit-hint c${k}-benefit-err`);
+  $('cands').append(fs);
+  renumber();
+  if (focus) fs.querySelector('input').focus();
+}
+function renumber() {
+  const list = cands();
+  list.forEach((c, i) => {
+    c.querySelector('.c-num').textContent = `Idea ${i + 1}`;
+    const rm = c.querySelector('.c-remove'); rm.hidden = list.length === 1; rm.setAttribute('aria-label', `Remove idea ${i + 1}`);
+  });
+  $('add-cand').hidden = list.length >= MAX_CANDS;
+  $('cand-count').textContent = list.length >= MAX_CANDS ? `${MAX_CANDS} ideas, the most for one workshop.` : `${list.length} of up to ${MAX_CANDS} ideas.`;
+  $('b-submit').textContent = `Submit ${list.length} idea${list.length === 1 ? '' : 's'}`;
+}
+const bFields = () => [$('b-cohort'), $('b-dept'), ...$('cands').querySelectorAll('[data-rule]')];
+function bCheck(input) {
+  const c = input.closest('.cand');
+  let m = bRules[input.dataset.rule](input.value);
+  if (c && input.dataset.rule === 'title' && candEmpty(c)) m = 'This idea is empty. Fill it in or remove it';
+  setError(input.id, m); return m;
+}
+const candEmpty = c => [...c.querySelectorAll('[data-rule]')].every(i => !i.value.trim());
+function validateBatch() {
+  const errs = [];
+  for (const i of bFields()) {
+    const c = i.closest('.cand');
+    if (c && candEmpty(c) && i.dataset.rule !== 'title') { setError(i.id, ''); continue; }
+    const m = bCheck(i);
+    if (m) errs.push([i.id, c ? `${c.querySelector('.c-num').textContent}: ${m}` : m]);
+  }
+  return errs;
+}
+function renderBSummary(errs) {
+  $('b-sum-count').textContent = errs.length === 1 ? 'Fix this item, then submit again:' : `Fix these ${errs.length} items, then submit again:`;
+  const ul = $('b-sum-list'); ul.textContent = '';
+  for (const [id, m] of errs) {
+    const li = el('li'), a = el('a', '', m); a.href = '#' + id;
+    a.addEventListener('click', e => { e.preventDefault(); $(id).focus(); $(id).scrollIntoView({ block: 'center' }); });
+    li.append(a); ul.append(li);
+  }
+}
+function refreshBSummary() {
+  if ($('b-summary').hidden) return;
+  const errs = validateBatch();
+  if (!errs.length) { $('b-summary').hidden = true; document.title = 'Hackathon ideas: ' + BASE_TITLE; } else renderBSummary(errs);
+}
+$('bform').addEventListener('focusout', e => {
+  const i = e.target.closest('[data-rule]'); if (!i) return;
+  if (bTried || i.getAttribute('aria-invalid') || i.value.trim()) { bCheck(i); refreshBSummary(); }
+});
+$('bform').addEventListener('input', e => {
+  const i = e.target.closest('[data-rule]'); if (i && i.getAttribute('aria-invalid')) { bCheck(i); refreshBSummary(); }
+});
+$('cands').addEventListener('change', e => {
+  const c = e.target.closest('.cand'); if (!c) return;
+  if (e.target.matches('.c-gdpr, .c-fin')) {
+    const g = c.querySelector('.c-gdpr').checked, fi = c.querySelector('.c-fin').checked;
+    c.querySelector('.c-alert').innerHTML = g && fi ? ALERTS.gdpr + ALERTS.fin : g ? ALERTS.gdpr : fi ? ALERTS.fin : '';
+  }
+});
+$('cands').addEventListener('click', e => {
+  const b = e.target.closest('.c-remove'); if (!b) return;
+  const c = b.closest('.cand'), list = cands(), i = list.indexOf(c);
+  c.remove(); renumber(); refreshBSummary();
+  const after = cands()[Math.min(i, cands().length - 1)];
+  $('b-save-err').hidden = true;
+  (after ? after.querySelector('input') : $('add-cand')).focus();
+});
+$('add-cand').addEventListener('click', () => addCand(true));
+function resetBatch() {
+  $('bform').reset(); $('cands').textContent = ''; bTried = false;
+  for (let i = 0; i < START_CANDS; i++) addCand(false);
+  ['b-cohort', 'b-dept'].forEach(id => setError(id, ''));
+  $('b-summary').hidden = true; $('b-save-err').hidden = true;
+}
+function showBatch(carry) {
+  /* Carry over what was typed in the single form into idea 1 */
+  const keep = carry ? { title: $('title').value, dept: $('dept').value, owner: $('owner').value, process: $('process').value,
+    hours: $('hours').value, benefit: $('benefit').value, gdpr: isOn('gdpr'), fin: isOn('fin') } : null;
+  resetBatch();
+  if (keep) {
+    $('b-dept').value = keep.dept;
+    const k = cands()[0].dataset.k;
+    for (const n of ['title', 'owner', 'process', 'hours', 'benefit']) $(`c${k}-${n}`).value = keep[n];
+    const c = cands()[0];
+    c.querySelector('.c-gdpr').checked = keep.gdpr; c.querySelector('.c-fin').checked = keep.fin;
+    c.querySelector('.c-gdpr').dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  $('b-mode').textContent = $('mode').textContent;
+  setRoleValue('requester');
+  document.title = 'Hackathon ideas: ' + BASE_TITLE;
+  show('batch'); $('h-batch').focus();
+}
+$('b-cancel').addEventListener('click', () => { resetForm('Batch cleared. Nothing was submitted.'); show('form'); $('title').focus(); });
+
+async function submitBatch(practice) {
+  if (busy) return;
+  bTried = true; $('b-save-err').hidden = true;
+  const errs = validateBatch();
+  if (errs.length) {
+    renderBSummary(errs); $('b-summary').hidden = false;
+    document.title = 'Error: Hackathon ideas: ' + BASE_TITLE; $('b-summary').focus();
+    return;
+  }
+  const cohort = $('b-cohort').value.trim(), dept = $('b-dept').value, at = new Date().toISOString();
+  const recs = cands().map(c => {
+    const v = n => $(`c${c.dataset.k}-${n}`).value.trim();
+    const r = { title: v('title'), dept, owner: v('owner'), workstream: 'WS2', cohort, process: v('process'), tools: '', pain: '',
+      hours: Number(v('hours')), benefit: v('benefit'), gdpr: c.querySelector('.c-gdpr').checked, fin: c.querySelector('.c-fin').checked,
+      status: 'New Requests', requester: uid || null, createdAt: at };
+    r.dpia = r.gdpr || r.fin ? 'Hold' : 'Not required';
+    r.history = [{ at, by: uid || 'practice', what: `Submitted in hackathon batch: ${cohort}` }];
+    return r;
+  });
+  const done = [];
+  let note, warn = false;
+  if (canSave && !practice) {
+    busy = true; $('b-submit').disabled = true; $('b-submit').textContent = 'Submitting…';
+    try {
+      for (const r of recs) done.push({ ...r, ref: await saveToDb(r) });
+      note = `Saved. The Digital Project Manager can now see all ${done.length} ideas in the pipeline.`;
+    } catch (e) {
+      if (e && e.code === 'invalid_argument') {
+        canSave = false; setMode();
+        for (const r of recs.slice(done.length)) done.push({ ...r, ref: saveLocal(r) });
+        warn = true;
+        note = 'Not saved: you have view-only access to this page, so these are practice submissions.';
+      } else {
+        /* Keep only the ideas that did not save, so pressing Submit again cannot create duplicates */
+        cands().slice(0, done.length).forEach(c => c.remove()); renumber();
+        const saved = done.length ? `${done.length} of ${recs.length} ideas were saved (${done.map(d => d.ref).join(', ')}) and have been removed from this form. ` : '';
+        $('b-save-err').textContent = saved + (e && e.code === 'quota_exceeded'
+          ? 'The rest could not be saved because the request store is full. Contact the AI Foundry team.'
+          : `${done.length ? 'The rest' : 'Your ideas'} could not be saved just now. Check your connection, then press Submit again.`);
+        $('b-save-err').hidden = false; $('b-save-err').setAttribute('tabindex', '-1'); $('b-save-err').focus();
+        return;
+      }
+    } finally {
+      busy = false; $('b-submit').disabled = false; renumber();
+    }
+  } else {
+    for (const r of recs) done.push({ ...r, ref: saveLocal(r) });
+    warn = true;
+    note = practice ? 'Preview only: this reviewer shortcut does not save anything.' : 'Practice mode: these references are not saved anywhere.';
+  }
+  showBatchDone(done, cohort, note, warn);
+}
+$('bform').addEventListener('submit', e => { e.preventDefault(); submitBatch(false); });
+
+function showBatchDone(list, cohort, note, warn) {
+  $('b-lead').textContent = `${list.length} idea${list.length === 1 ? '' : 's'} from ${cohort}. Each has its own reference number.`;
+  $('b-saved-note').textContent = note; $('b-saved-note').classList.toggle('warn', warn);
+  const t = el('table');
+  t.innerHTML = '<caption class="sr">Reference numbers for each idea</caption><thead><tr><th scope="col">Reference</th><th scope="col">Idea</th><th scope="col">Data check</th></tr></thead><tbody></tbody>';
+  for (const r of list) {
+    const tr = el('tr'), ref = el('td'); ref.append(el('strong', '', r.ref));
+    tr.append(ref, el('td', '', r.title), el('td', '', r.gdpr || r.fin ? 'DPIA check before approval' : 'None needed'));
+    t.tBodies[0].append(tr);
+  }
+  $('b-refs').textContent = ''; $('b-refs').append(t);
+  $('b-next').textContent = `All of them are now at New Requests, tagged “${cohort}”, in the same queue as single requests. The Digital Project Manager will score each one separately. You can follow them in My requests.`;
+  resetBatch();
+  document.title = 'Ideas submitted: ' + BASE_TITLE;
+  show('bdone'); $('h-bdone').focus();
+}
+$('b-track').addEventListener('click', showMine);
+$('b-more').addEventListener('click', () => showBatch(false));
+const bmq = () => { const a = $('b-actions'); if (mq.matches) a.append($('b-submit'), $('b-cancel')); else a.append($('b-cancel'), $('b-submit')); };
+mq.addEventListener('change', bmq); bmq();
+resetBatch();
 
 /* ---------- My requests ---------- */
 function msg(text) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = text; return p; }
@@ -843,6 +1143,8 @@ const isAnswered = r => !!(r && r.info && r.info.state === 'Answered');
 const waitDays = r => Math.max(0, Math.floor((Date.now() - Date.parse(r.info.askedAt)) / 864e5));
 const overdue = r => isWaiting(r) && waitDays(r) >= WAIT_DAYS;
 const closeInfo = r => isWaiting(r) || isAnswered(r) ? { info: { ...r.info, state: 'Closed' } } : {};
+/* CW02F06-34: Completed needs the business owner's acceptance (name, date, tested = yes) */
+const signedOff = r => !!(r && r.acceptance && r.acceptance.tested === true && r.acceptance.name && r.acceptance.date);
 const COLS = [['New Requests', ['New Requests']], ['Triaged/Backlog', ['Triaged/Backlog']], ['In Delivery', ['In Delivery']],
   ['Completed', ['Completed']], ['Deferred/Rejected', PARKED]];
 const CRIT = [
@@ -896,6 +1198,9 @@ function badges(r) {
   if (r.fin) b.append(el('span', 'badge flag', 'Financial data'));
   if (r.dpia === 'Hold') b.append(el('span', 'badge hold', 'DPIA hold'));
   if (r.dpia === 'Approved') b.append(el('span', 'badge ok', 'DPIA approved'));
+  if (signedOff(r)) b.append(el('span', 'badge ok', 'Owner signed off'));
+  else if (r.status === 'In Delivery') b.append(el('span', 'badge flag', 'Awaiting owner sign-off'));
+  if (r.cohort) b.append(el('span', 'badge cohort', 'Hackathon: ' + r.cohort));
   if (PARKED.includes(r.status)) b.append(el('span', 'badge park', r.status));
   if (r.sample) b.append(el('span', 'badge park', 'Sample data'));
   return b;
@@ -917,6 +1222,8 @@ function blocker(r, to) {
     return `${r.ref} needs triage scores before it can move to Triaged/Backlog.`;
   if (to === 'In Delivery' && r.dpia === 'Hold')
     return `${r.ref} is on DPIA hold. Record the DPIA approval before it moves into delivery.`;
+  if (to === 'Completed' && !signedOff(r))
+    return `${r.ref} needs business owner sign-off before it can move to Completed. Record that the business owner has tested it.`;
   return '';
 }
 function moveButtons(r) {
@@ -958,7 +1265,7 @@ function readFilters() {
 function matches(r, f) {
   return (!f.cat || r.benefit === f.cat) && (!f.dir || r.dept === f.dir) && (!f.tier || tierKey(r) === f.tier) &&
     (!f.fl || r.gdpr || r.fin) && (!f.wt || isWaiting(r)) &&
-    (!f.q || [r.ref, r.title, r.dept, r.owner].join(' ').toLowerCase().includes(f.q));
+    (!f.q || [r.ref, r.title, r.dept, r.owner, r.cohort || ''].join(' ').toLowerCase().includes(f.q));
 }
 function resetFilters() {
   $('q').value = ''; $('cat').value = ''; $('dir').value = ''; $('tier').value = '';
@@ -1034,9 +1341,12 @@ async function doMove(ref, dir) {
     else { $('pipe-msg').textContent = why; openDrawer(ref, why); }
     return;
   }
-  const ok = await change(r, { status: to, ...(isAnswered(r) ? closeInfo(r) : {}) }, (dir === 'reopen' ? 'Reopened to ' : 'Moved to ') + to);
+  /* Moving back out of delivery means it needs testing again, so the sign-off is cleared (and logged) */
+  const clearSign = dir === 'back' && r.acceptance;
+  const ok = await change(r, { status: to, ...(isAnswered(r) ? closeInfo(r) : {}), ...(clearSign ? { acceptance: null } : {}) },
+    (dir === 'reopen' ? 'Reopened to ' : 'Moved to ') + to + (clearSign ? '; business owner sign-off cleared' : ''));
   if (!ok) return;
-  say(`${r.ref} moved to ${to}.`);
+  say(`${r.ref} moved to ${to}.` + (clearSign ? ' The business owner sign-off was cleared, so it will need signing off again.' : ''));
   renderBoard();
   if ($('drawer').open) renderDrawer(); else refocus(ref, `[data-move="${dir}"]`);
 }
@@ -1077,6 +1387,7 @@ function renderDrawer(resetSliders) {
   const bw = $('d-badges'); bw.textContent = '';
   bw.append(el('span', 'badge park', r.status || 'New Requests'), ...badges(r).childNodes);
   const rows = [['Business owner', r.owner], ['Route', r.workstream === 'WS2' ? 'Hackathon workshop (Workstream 2)' : 'Single staff request (Workstream 1)'],
+    ...(r.cohort ? [['Hackathon', r.cohort]] : []),
     ['Current process', r.process], ['Current tools used', r.tools], ['Pain points', r.pain], ['Expected benefit', r.benefit],
     ['Staff hours saved per week', r.hours], ['Estimated annual saving (FR6)', `${money(est(r))} (hours × 52 × £25)`]];
   if (r.info && r.info.reply) rows.push(['Requester’s latest reply', `${r.info.reply} (${fmtDate(r.info.repliedAt)})`]);
@@ -1090,6 +1401,7 @@ function renderDrawer(resetSliders) {
     : r.dpia === 'Approved' ? `Approved. This request includes ${kinds} data and its DPIA has been signed off, so it can move into delivery.`
     : `On hold. This request includes ${kinds} data, so it cannot move to In Delivery until a Data Protection Impact Assessment is approved.`;
   $('dpia-approve').hidden = !(flagged && r.dpia === 'Hold');
+  renderSignoff(r, resetSliders);
   const parked = PARKED.includes(r.status);
   $('move-text').textContent = `Current stage: ${r.status || 'New Requests'}.` + (parked && r.rationale ? ` Reason: ${r.rationale}` : '');
   const back = parked ? '' : targetOf(r, 'back'), next = parked ? targetOf(r, 'reopen') : targetOf(r, 'next');
@@ -1112,6 +1424,44 @@ function renderDrawer(resetSliders) {
   }
   if (!ol.children.length) ol.append(el('li', '', 'No changes recorded yet.'));
 }
+/* CW02F06-34: business owner sign-off */
+const todayIso = () => new Date().toISOString().slice(0, 10);
+function renderSignoff(r, reset) {
+  const show = r.status === 'In Delivery' || r.status === 'Completed' || signedOff(r);
+  $('signoff').hidden = !show;
+  if (!show) return;
+  const t = $('so-text'); t.textContent = ''; t.className = '';
+  if (signedOff(r)) {
+    const a = r.acceptance;
+    t.className = 'signed';
+    t.textContent = `Signed off. ${a.name} tested it on ${fmtDate(a.date)} and accepts it. Recorded ${fmtTime(a.at)} by ${who(a.by)}.`;
+    $('so-form').hidden = true;
+    return;
+  }
+  t.textContent = 'Not recorded yet. This request can only move to Completed after its business owner confirms they have tested it, so support stays with the owning team and not the AI Foundry.';
+  $('so-form').hidden = false;
+  if (reset) {
+    $('so-name').value = r.owner || ''; $('so-date').value = todayIso(); $('so-date').max = todayIso();
+    $('so-tested').checked = false;
+    ['so-name', 'so-date', 'so-tested'].forEach(id => setError(id, ''));
+  }
+}
+$('so-save').addEventListener('click', async () => {
+  const name = $('so-name').value.trim(), date = $('so-date').value, tested = $('so-tested').checked;
+  const errs = [
+    ['so-name', name ? '' : 'Enter the name of the business owner who tested it'],
+    ['so-date', !date ? 'Enter the date it was tested' : date > todayIso() ? 'The test date cannot be in the future' : ''],
+    ['so-tested', tested ? '' : 'Confirm the business owner has tested it and accepts it']
+  ];
+  errs.forEach(([id, m]) => setError(id, m));
+  const first = errs.find(e => e[1]);
+  if (first) { $(first[0]).focus(); return; }
+  const acceptance = { name, date, tested: true, at: new Date().toISOString(), by: uid || 'practice' };
+  if (!(await change(cur, { acceptance }, `Business owner acceptance recorded: ${name}, tested on ${fmtDate(date)}`))) return;
+  renderDrawer(false); renderBoard();
+  $('d-msg').textContent = `Sign-off recorded. ${cur.ref} can now move to Completed.`;
+  if (!$('d-next').hidden) $('d-next').focus();
+});
 $('d-close').addEventListener('click', () => $('drawer').close());
 $('drawer').addEventListener('click', e => { if (e.target === $('drawer')) $('drawer').close(); });
 $('drawer').addEventListener('close', () => {
@@ -1191,6 +1541,13 @@ document.querySelectorAll('.proto button').forEach(b => b.addEventListener('clic
   const s = b.dataset.s;
   if ($('drawer').open) $('drawer').close();
   if (s === 'mine' || s === 'reply') { showMine(); return; }
+  if (s === 'batch') { showBatch(false); return; }
+  if (s === 'signoff') {
+    resetFilters(); await setRole('dpm');
+    const r = cache.find(x => x.status === 'In Delivery' && !signedOff(x)) || cache.find(x => x.status === 'In Delivery');
+    if (r) { openDrawer(r.ref); $('signoff').scrollIntoView({ block: 'center' }); if (!$('so-form').hidden) $('so-name').focus(); }
+    return;
+  }
   if (s === 'pipe') { resetFilters(); await setRole('dpm'); return; }
   if (s === 'filter') {
     resetFilters(); await setRole('dpm');
